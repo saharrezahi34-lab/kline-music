@@ -90,12 +90,25 @@ const renderers = {
   "404": notFound
 };
 
-document.getElementById("page-content").innerHTML = (renderers[page] || notFound)();
+const pageContent = document.getElementById("page-content");
 
-const yearElement = document.querySelector("[data-year]");
+if (pageContent) {
+  pageContent.innerHTML = (renderers[page] || notFound)();
+}
 
-if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
+// Update the footer year whether the script is before or after the footer.
+function updateFooterYear() {
+  const yearElement = document.querySelector("[data-year]");
+
+  if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", updateFooterYear, { once: true });
+} else {
+  updateFooterYear();
 }
 
 // Mobile navigation
@@ -139,7 +152,27 @@ const hours = [
   ["Sunday", 12, 16]
 ];
 
+function nextOpen(day, mins) {
+  const idx = hours.findIndex(item => item[0] === day);
+
+  for (let n = 0; n < 7; n++) {
+    const item = hours[(idx + n) % 7];
+
+    if (n > 0 || mins < item[1] * 60) {
+      return `${n === 0 ? "today" : item[0]} at ${item[1] % 12 || 12}:00 ${item[1] < 12 ? "am" : "pm"}`;
+    }
+  }
+
+  return "soon";
+}
+
 function clock() {
+  const hourLists = document.querySelectorAll("#hours-list");
+  const statusElements = document.querySelectorAll("#open-status");
+
+  // Do nothing on pages without store-hours elements.
+  if (!hourLists.length && !statusElements.length) return;
+
   const now = new Date();
 
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -160,8 +193,7 @@ function clock() {
   const mins = h * 60 + m;
   const open = today && mins >= today[1] * 60 && mins < today[2] * 60;
 
-  // Render the weekly schedule only once.
-  document.querySelectorAll("#hours-list").forEach(el => {
+  hourLists.forEach(el => {
     if (el.dataset.rendered === "true") return;
 
     el.innerHTML = hours.map(item =>
@@ -174,31 +206,15 @@ function clock() {
     el.dataset.rendered = "true";
   });
 
-  // Update only the current-day highlight.
   document.querySelectorAll("#hours-list .hours-row").forEach(row => {
     row.classList.toggle("today", row.dataset.day === day);
   });
 
-  // Update the store status.
-  document.querySelectorAll("#open-status").forEach(el => {
+  statusElements.forEach(el => {
     el.textContent = open
       ? `Open now – closes at ${today[2] % 12 || 12}:00 ${today[2] < 12 ? "am" : "pm"}`
       : `Closed – next opening ${nextOpen(day, mins)}`;
   });
-}
-
-function nextOpen(day, mins) {
-  const idx = hours.findIndex(item => item[0] === day);
-
-  for (let n = 0; n < 7; n++) {
-    const item = hours[(idx + n) % 7];
-
-    if (n > 0 || mins < item[1] * 60) {
-      return `${n === 0 ? "today" : item[0]} at ${item[1] % 12 || 12}:00 ${item[1] < 12 ? "am" : "pm"}`;
-    }
-  }
-
-  return "soon";
 }
 
 clock();
@@ -210,7 +226,6 @@ setInterval(clock, 60000);
 // Cello, used vs. new, 10 months = $100 difference.
 
 async function loadRates() {
-  // Do not fetch rental data on pages that do not use it.
   if (page !== "rentals") return;
 
   const sel = document.getElementById("instrument-choice");
@@ -245,6 +260,11 @@ async function loadRates() {
     const totalRate = document.getElementById("total-rate");
     const savingNote = document.getElementById("saving-note");
     const rentalRequest = document.getElementById("rental-request");
+
+    if (!condition || !monthsSelect || !conditionWrap ||
+      !monthlyRate || !totalRate || !savingNote || !rentalRequest) {
+      return;
+    }
 
     function calc() {
       const item = data[Number(sel.value)];
@@ -333,114 +353,138 @@ if (page === "lessons") {
   const grid = document.getElementById("lesson-grid");
   const fs = document.getElementById("lesson-filters");
 
-  fs.innerHTML = filters.map(item =>
-    `<button class="${item === "All" ? "active" : ""}" data-filter="${item}">${item}</button>`
-  ).join("");
+  if (grid && fs) {
+    fs.innerHTML = filters.map(item =>
+      `<button class="${item === "All" ? "active" : ""}" data-filter="${item}">${item}</button>`
+    ).join("");
 
-  function drawLessons() {
-    grid.innerHTML = lessonTypes
-      .filter(item => active === "All" || item[1] === active)
-      .map(item =>
-        `<div class="lesson-item">
-          <span class="tag">${item[1]}</span>
-          <h3>${item[0]}</h3>
-          <p>Private one-on-one instruction. Lesson details [Confirm with client].</p>
-          <a class="text-link" href="#lesson-request" data-instrument="${item[0]}">Request a lesson ↗</a>
-        </div>`
-      ).join("");
+    function drawLessons() {
+      grid.innerHTML = lessonTypes
+        .filter(item => active === "All" || item[1] === active)
+        .map(item =>
+          `<div class="lesson-item">
+            <span class="tag">${item[1]}</span>
+            <h3>${item[0]}</h3>
+            <p>Private one-on-one instruction. Lesson details [Confirm with client].</p>
+            <a class="text-link" href="#lesson-request" data-instrument="${item[0]}">Request a lesson ↗</a>
+          </div>`
+        ).join("");
 
-    grid.querySelectorAll("[data-instrument]").forEach(a => {
-      a.addEventListener("click", () => {
-        document.getElementById("lesson-instrument").value = a.dataset.instrument;
+      grid.querySelectorAll("[data-instrument]").forEach(a => {
+        a.addEventListener("click", () => {
+          const instrument = document.getElementById("lesson-instrument");
+          if (instrument) instrument.value = a.dataset.instrument;
+        });
       });
-    });
-  }
-
-  fs.addEventListener("click", event => {
-    if (event.target.dataset.filter) {
-      active = event.target.dataset.filter;
-
-      fs.querySelectorAll("button").forEach(button => {
-        button.classList.toggle("active", button === event.target);
-      });
-
-      drawLessons();
     }
-  });
 
-  drawLessons();
+    fs.addEventListener("click", event => {
+      if (event.target.dataset.filter) {
+        active = event.target.dataset.filter;
+
+        fs.querySelectorAll("button").forEach(button => {
+          button.classList.toggle("active", button === event.target);
+        });
+
+        drawLessons();
+      }
+    });
+
+    drawLessons();
+  }
 
   const daySelect = document.getElementById("lesson-day");
   const timeSelect = document.getElementById("lesson-time");
   const lengthSelect = document.getElementById("lesson-length");
 
-  function times() {
-    const hoursByDay =
-      daySelect.value === "Sunday" ? [12, 16] :
-        daySelect.value === "Saturday" ? [10, 17] :
-          [10, 19];
+  if (daySelect && timeSelect && lengthSelect) {
+    function times() {
+      const hoursByDay =
+        daySelect.value === "Sunday" ? [12, 16] :
+          daySelect.value === "Saturday" ? [10, 17] :
+            [10, 19];
 
-    const duration = Number(lengthSelect.value.split(" ")[0]);
-    const options = [];
+      const duration = Number(lengthSelect.value.split(" ")[0]);
+      const options = [];
 
-    for (
-      let minutes = hoursByDay[0] * 60;
-      minutes + duration <= hoursByDay[1] * 60;
-      minutes += 30
-    ) {
-      const hour = Math.floor(minutes / 60);
-      const minute = minutes % 60;
+      for (
+        let minutes = hoursByDay[0] * 60;
+        minutes + duration <= hoursByDay[1] * 60;
+        minutes += 30
+      ) {
+        const hour = Math.floor(minutes / 60);
+        const minute = minutes % 60;
 
-      options.push(
-        `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`
-      );
+        options.push(
+          `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`
+        );
+      }
+
+      timeSelect.innerHTML = options.map(item => `<option>${item}</option>`).join("");
     }
 
-    timeSelect.innerHTML = options.map(item => `<option>${item}</option>`).join("");
+    daySelect.addEventListener("change", times);
+    lengthSelect.addEventListener("change", times);
+
+    times();
   }
-
-  daySelect.addEventListener("change", times);
-  lengthSelect.addEventListener("change", times);
-
-  times();
 
   const params = new URLSearchParams(location.search);
+  const lessonInstrument = document.getElementById("lesson-instrument");
 
-  if (params.get("instrument")) {
-    document.getElementById("lesson-instrument").value = params.get("instrument");
+  if (params.get("instrument") && lessonInstrument) {
+    lessonInstrument.value = params.get("instrument");
   }
 
-  document.getElementById("suggest-instrument").addEventListener("click", () => {
-    const ensemble = document.getElementById("ensemble").value;
-    const space = document.getElementById("space").value;
+  const suggestButton = document.getElementById("suggest-instrument");
 
-    const ideas =
-      ensemble === "Orchestra" ? ["Violin", "Viola", "Cello"] :
-        ensemble === "Band" ? ["Flute", "Clarinet", "Trumpet"] :
-          space === "Small" ? ["Ukulele", "Voice", "Flute"] :
-            ["Guitar", "Piano", "Drums"];
+  if (suggestButton) {
+    suggestButton.addEventListener("click", () => {
+      const ensemble = document.getElementById("ensemble")?.value;
+      const space = document.getElementById("space")?.value;
 
-    document.getElementById("suggestions").innerHTML =
-      `<div class="filter-row">${ideas.map(item =>
-        `<a class="button button-outline" href="#lesson-request" data-pick="${item}">${item} · Book a lesson</a>`
-      ).join("")}</div>`;
+      const ideas =
+        ensemble === "Orchestra" ? ["Violin", "Viola", "Cello"] :
+          ensemble === "Band" ? ["Flute", "Clarinet", "Trumpet"] :
+            space === "Small" ? ["Ukulele", "Voice", "Flute"] :
+              ["Guitar", "Piano", "Drums"];
 
-    document.querySelectorAll("[data-pick]").forEach(a => {
-      a.addEventListener("click", () => {
-        document.getElementById("lesson-instrument").value = a.dataset.pick;
+      const suggestions = document.getElementById("suggestions");
+
+      if (!suggestions) return;
+
+      suggestions.innerHTML =
+        `<div class="filter-row">${ideas.map(item =>
+          `<a class="button button-outline" href="#lesson-request" data-pick="${item}">${item} · Book a lesson</a>`
+        ).join("")}</div>`;
+
+      suggestions.querySelectorAll("[data-pick]").forEach(a => {
+        a.addEventListener("click", () => {
+          const instrument = document.getElementById("lesson-instrument");
+          if (instrument) instrument.value = a.dataset.pick;
+        });
       });
     });
-  });
+  }
 
-  document.getElementById("lesson-form").addEventListener("submit", event => {
-    event.preventDefault();
+  const lessonForm = document.getElementById("lesson-form");
 
-    document.getElementById("lesson-success").innerHTML =
-      '<div class="form-success">This is a request only – Kline Music will call you to confirm a teacher and time.</div>';
+  if (lessonForm) {
+    lessonForm.addEventListener("submit", event => {
+      event.preventDefault();
 
-    event.target.reset();
-    times();
-  });
+      const success = document.getElementById("lesson-success");
+
+      if (success) {
+        success.innerHTML =
+          '<div class="form-success">This is a request only – Kline Music will call you to confirm a teacher and time.</div>';
+      }
+
+      event.target.reset();
+
+      if (typeof times === "function") times();
+    });
+  }
 }
 
 // Repairs page
@@ -455,14 +499,20 @@ if (page === "repairs") {
   function clearPhotoPreviews() {
     photoUrls.forEach(url => URL.revokeObjectURL(url));
     photoUrls = [];
-    preview.innerHTML = "";
+
+    if (preview) preview.innerHTML = "";
   }
 
-  desc.addEventListener("input", () => {
-    document.getElementById("char-count").textContent = desc.value.length;
-  });
+  if (desc) {
+    desc.addEventListener("input", () => {
+      const count = document.getElementById("char-count");
+      if (count) count.textContent = desc.value.length;
+    });
+  }
 
   function renderPhotos() {
+    if (!files || !preview) return;
+
     clearPhotoPreviews();
 
     const selectedFiles = [...files.files];
@@ -491,9 +541,7 @@ if (page === "repairs") {
         const dt = new DataTransfer();
 
         [...files.files].forEach((item, itemIndex) => {
-          if (itemIndex !== index) {
-            dt.items.add(item);
-          }
+          if (itemIndex !== index) dt.items.add(item);
         });
 
         files.files = dt.files;
@@ -511,71 +559,87 @@ if (page === "repairs") {
     }
   }
 
-  files.addEventListener("change", () => {
-    const selectedFiles = [...files.files];
+  if (files) {
+    files.addEventListener("change", () => {
+      const selectedFiles = [...files.files];
 
-    const invalid =
-      selectedFiles.length > 3 ||
-      selectedFiles.some(file => file.size > 8 * 1024 * 1024) ||
-      selectedFiles.some(file => !/^image\/(jpeg|png|webp)$/.test(file.type));
+      const invalid =
+        selectedFiles.length > 3 ||
+        selectedFiles.some(file => file.size > 8 * 1024 * 1024) ||
+        selectedFiles.some(file => !/^image\/(jpeg|png|webp)$/.test(file.type));
 
-    if (invalid) {
-      alert("Choose up to 3 JPG, PNG or WebP images, each no larger than 8 MB.");
+      if (invalid) {
+        alert("Choose up to 3 JPG, PNG or WebP images, each no larger than 8 MB.");
 
-      files.value = "";
-      clearPhotoPreviews();
+        files.value = "";
+        clearPhotoPreviews();
 
-      document.getElementById("photo-count").textContent =
-        "0 of 3 photos selected";
+        const count = document.getElementById("photo-count");
+        if (count) count.textContent = "0 of 3 photos selected";
 
-      return;
-    }
+        return;
+      }
 
-    renderPhotos();
-  });
-
-  ["dragenter", "dragover"].forEach(eventName => {
-    zone.addEventListener(eventName, event => {
-      event.preventDefault();
-      zone.classList.add("dragover");
+      renderPhotos();
     });
-  });
+  }
 
-  ["dragleave", "drop"].forEach(eventName => {
-    zone.addEventListener(eventName, event => {
-      event.preventDefault();
-      zone.classList.remove("dragover");
-    });
-  });
-
-  zone.addEventListener("drop", event => {
-    const dt = new DataTransfer();
-
-    [...event.dataTransfer.files].slice(0, 3).forEach(file => {
-      dt.items.add(file);
+  if (zone && files) {
+    ["dragenter", "dragover"].forEach(eventName => {
+      zone.addEventListener(eventName, event => {
+        event.preventDefault();
+        zone.classList.add("dragover");
+      });
     });
 
-    files.files = dt.files;
-    files.dispatchEvent(new Event("change"));
-  });
+    ["dragleave", "drop"].forEach(eventName => {
+      zone.addEventListener(eventName, event => {
+        event.preventDefault();
+        zone.classList.remove("dragover");
+      });
+    });
+
+    zone.addEventListener("drop", event => {
+      const dt = new DataTransfer();
+
+      [...event.dataTransfer.files].slice(0, 3).forEach(file => {
+        dt.items.add(file);
+      });
+
+      files.files = dt.files;
+      files.dispatchEvent(new Event("change"));
+    });
+  }
 
   const date = document.getElementById("dropoff-date");
-  date.min = new Date().toISOString().slice(0, 10);
 
-  document.getElementById("repair-form").addEventListener("submit", event => {
-    event.preventDefault();
+  if (date) {
+    date.min = new Date().toISOString().slice(0, 10);
+  }
 
-    document.getElementById("repair-success").innerHTML =
-      '<div class="form-success">Your repair request is ready. This concept form does not send it to the store.</div>';
+  const repairForm = document.getElementById("repair-form");
 
-    event.target.reset();
-    clearPhotoPreviews();
+  if (repairForm) {
+    repairForm.addEventListener("submit", event => {
+      event.preventDefault();
 
-    document.getElementById("photo-count").textContent =
-      "0 of 3 photos selected";
+      const success = document.getElementById("repair-success");
 
-    document.getElementById("char-count").textContent = "0";
-  });
+      if (success) {
+        success.innerHTML =
+          '<div class="form-success">Your repair request is ready. This concept form does not send it to the store.</div>';
+      }
+
+      event.target.reset();
+      clearPhotoPreviews();
+
+      const photoCount = document.getElementById("photo-count");
+      const charCount = document.getElementById("char-count");
+
+      if (photoCount) photoCount.textContent = "0 of 3 photos selected";
+      if (charCount) charCount.textContent = "0";
+    });
+  }
 }
 
 // FAQ page
@@ -587,23 +651,24 @@ if (page === "faq") {
       button.setAttribute("aria-expanded", String(!open));
       button.querySelector("span").textContent = open ? "＋" : "−";
 
-      document.getElementById(button.getAttribute("aria-controls")).hidden = open;
+      const answer = document.getElementById(button.getAttribute("aria-controls"));
+
+      if (answer) answer.hidden = open;
     });
   });
 }
 
 // Contact form query parameters
 const contactParams = new URLSearchParams(location.search);
+const contactMessage = document.getElementById("contact-message");
 
-if (contactParams.get("instrument") && document.getElementById("contact-message")) {
-  document.getElementById("contact-message").value =
+if (contactParams.get("instrument") && contactMessage) {
+  contactMessage.value =
     `I'm interested in a ${contactParams.get("instrument")} rental.`;
 
   const topic = document.getElementById("contact-topic");
 
-  if (topic) {
-    topic.value = "Rentals";
-  }
+  if (topic) topic.value = "Rentals";
 }
 
 // Contact and mailing-list forms
@@ -618,8 +683,12 @@ if (contactParams.get("instrument") && document.getElementById("contact-message"
         ? "contact-success"
         : "mail-success";
 
-      document.getElementById(target).innerHTML =
-        '<div class="form-success">Thank you. This concept form has recorded your confirmation in the browser only; nothing was sent to Kline Music.</div>';
+      const success = document.getElementById(target);
+
+      if (success) {
+        success.innerHTML =
+          '<div class="form-success">Thank you. This concept form has recorded your confirmation in the browser only; nothing was sent to Kline Music.</div>';
+      }
 
       form.reset();
     });
