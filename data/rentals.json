@@ -1,0 +1,230 @@
+[
+  {
+    "group": "Woodwinds",
+    "instrument": "Flute",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Piccolo",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Clarinet",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Bass Clarinet",
+    "used": 70,
+    "new": 80
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Oboe",
+    "used": 65,
+    "new": 75
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Oboe (Full Conservatory)",
+    "used": 150,
+    "new": 150
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Bassoon",
+    "used": 160,
+    "new": 160
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Alto Sax",
+    "used": 55,
+    "new": 65
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Tenor Sax",
+    "used": 65,
+    "new": 75
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Soprano Sax",
+    "used": 85,
+    "new": 85
+  },
+  {
+    "group": "Woodwinds",
+    "instrument": "Baritone Sax",
+    "used": 160,
+    "new": 160
+  },
+  {
+    "group": "Brass",
+    "instrument": "Trumpet",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Brass",
+    "instrument": "Cornet",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Brass",
+    "instrument": "Trombone",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Brass",
+    "instrument": "Trombone (F Attachment)",
+    "used": 85,
+    "new": 85
+  },
+  {
+    "group": "Brass",
+    "instrument": "French Horn B♭ - 3/4",
+    "used": 60,
+    "new": 75
+  },
+  {
+    "group": "Brass",
+    "instrument": "French Horn (Single)",
+    "used": 60,
+    "new": 75
+  },
+  {
+    "group": "Brass",
+    "instrument": "French Horn (Double)",
+    "used": 150,
+    "new": 150
+  },
+  {
+    "group": "Brass",
+    "instrument": "Euphonium",
+    "used": 60,
+    "new": 75
+  },
+  {
+    "group": "Brass",
+    "instrument": "Tuba",
+    "used": 150,
+    "new": 150
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Violin",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Violin (Intermediate)",
+    "used": 60,
+    "new": 60
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Viola",
+    "used": 30,
+    "new": 40
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Cello",
+    "used": 55,
+    "new": 65
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Cello (Intermediate)",
+    "used": 90,
+    "new": 90
+  },
+  {
+    "group": "Orchestral Strings",
+    "instrument": "Double Bass",
+    "used": 120,
+    "new": 120
+  },
+  {
+    "group": "Combo",
+    "instrument": "Banjo",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Mandolin",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Guitar",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Amplifier",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Electric Bass",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Snare Drum Kit",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Bell Kit",
+    "used": 30,
+    "new": null
+  },
+  {
+    "group": "Combo",
+    "instrument": "Combo Kit (Snare & Bell)",
+    "used": 40,
+    "new": null
+  },
+  {
+    "group": "Keyboards",
+    "instrument": "Yamaha 76-Key",
+    "used": 50,
+    "new": null
+  },
+  {
+    "group": "Keyboards",
+    "instrument": "Yamaha 88-Key",
+    "used": 75,
+    "new": null
+  },
+  {
+    "group": "Folk Harps",
+    "instrument": "Ravenna 26 (Full Levers)",
+    "used": 60,
+    "new": null
+  },
+  {
+    "group": "Folk Harps",
+    "instrument": "Ravenna 34 (Full Levers)",
+    "used": 75,
+    "new": null
+  }
+]
