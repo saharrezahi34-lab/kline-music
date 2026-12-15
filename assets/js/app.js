@@ -1,40 +1,627 @@
 
-const page=document.body.dataset.page;
-const money=n=>"$"+Number(n).toFixed(2);
-const services=[["01","Private lessons","One-on-one instruction across ten instrument families, for new players and experienced musicians.","lessons.html"],["02","Instrument rentals","Published monthly rates, clear comparisons and a simple estimate before you visit.","rentals.html"],["03","Repairs & restorations","Thoughtful care for band and string instruments, including luthier services.","repairs.html"],["04","Shop in store","Explore instruments, accessories and musical essentials with in-person guidance.","shop.html"],["05","Sheet music","Printed music and learning materials for every stage of the journey.","shop.html"],["06","A local music story","Family-owned and serving Sacramento since 1963.","about.html"]];
-const lessonTypes=[["Piano","Keys"],["Guitar","Strings"],["Drums","Percussion"],["Orchestral strings","Strings"],["Brass","Brass & Woodwind"],["Woodwind","Brass & Woodwind"],["Voice","Voice"],["Ukulele","Strings"],["Accordion","Keys"],["Banjo & mandolin","Strings"]];
-function pageHero(title,desc){return `<section class="page-hero"><div class="eyebrow">Kline Music · Sacramento since 1963</div><h1>${title}</h1><p>${desc}</p></section>`}
-function home(){return `<section class="hero"><div class="hero-copy reveal"><div class="eyebrow">A Sacramento music store · Since 1963</div><h1>Find your sound.<br><em>Feel at home.</em></h1><p>From the first curious note to the music you’ve spent years perfecting, there’s a place for you here.</p><div class="hero-actions"><a class="button" href="lessons.html#lesson-request">Book a Lesson <span>↗</span></a><a class="button button-outline" href="rentals.html">Rent an Instrument</a></div><div class="hero-note"><b></b> Family-owned · Community-minded · Music for all</div></div><div class="hero-visual reveal"><div class="visual-frame"><div class="hero-art" role="img" aria-label="Photo placeholder: Music teacher guiding students as they play instruments"><span class="art-orbit"></span><span class="art-staff">♫</span><span class="art-caption">[Approved instrument / lesson photo<br>to be supplied by client]</span></div><div class="visual-label"><small>Make music your own</small><strong>Every note has a beginning.</strong></div></div><div class="floating-note">A little<br>more music<br>in life.</div></div></section><div class="trust"><span><b>1963</b> · Serving Sacramento</span><span><b>Family-owned</b> & operated</span><span><b>10</b> lesson instrument types</span><span><b>All levels</b> welcome</span></div><section class="section"><div class="section-head"><div class="eyebrow">A place to begin</div><h2>Everything you need to keep the music moving.</h2><p>Good advice, useful services and a welcoming place to explore what comes next.</p></div><div class="service-grid">${services.map(s=>`<a class="service-card" href="${s[3]}"><span class="number">${s[0]} / KLINE</span><h3>${s[1]}</h3><p>${s[2]}</p><span class="text-link">Explore <b>↗</b></span></a>`).join("")}</div></section><section class="split"><div class="split-inner"><div class="editorial-panel"><span class="pill">Your next note starts here</span><h2>Not sure which instrument is right?</h2><p>A few thoughtful questions can help you find a place to start.</p><a class="button" href="lessons.html#instrument-guide">Find your instrument ↗</a></div><div><div class="eyebrow">For every kind of musician</div><h2>From first lessons to lifelong practice.</h2><p>Music looks different for everyone. Whether you’re choosing a first instrument, returning to an old favourite or preparing for your next performance, we’re here to help you take the next step.</p><a class="text-link" href="about.html">Get to know Kline Music ↗</a></div></div></section><section class="section"><div class="two-col"><div><div class="eyebrow">Come by and say hello</div><h2>A neighbourhood music store, with room for everyone.</h2><p>Find us at 2200 Sutterville Road in Sacramento. Call ahead with questions about instruments, lessons or repairs.</p><a class="button" href="visit.html">Plan your visit ↗</a></div><div class="hours-card"><h3>Store hours</h3><div id="hours-list"></div><div id="open-status" class="status">Checking store hours…</div></div></div></section><section class="cta-band"><h2>There’s a little more music waiting for you.</h2><p>Let’s find the right way to begin.</p><a class="button" href="visit.html#contact">Talk with our team ↗</a></section>`}
-function rentalsPage(){return `${pageHero("The right instrument changes everything.","Explore published monthly rental rates and estimate your rental before you visit.")}<section class="content-wrap"><div class="section-head"><div class="eyebrow">Rental estimator</div><h2>Make a confident first estimate.</h2><p>Choose an instrument, rental condition and term. Estimates use the published monthly rates below; tax, damage plan and rent-to-own terms are not included.</p></div><div class="panel"><div class="rate-controls"><div class="field"><label for="instrument-choice">Instrument</label><select id="instrument-choice"></select></div><div class="field" id="condition-wrap"><label for="condition-choice">Condition</label><select id="condition-choice"><option value="used">Used</option><option value="new">New</option></select></div><div class="field"><label for="months-choice">Number of months</label><select id="months-choice">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===9?"selected":""}>${i+1} month${i?"s":""}</option>`).join("")}</select></div></div><div class="rate-result"><div><span class="tag">Estimated total</span><p id="monthly-rate">Monthly rate —</p><strong id="total-rate">—</strong></div><div id="saving-note">Choose an instrument to begin.</div></div><p class="note">Tax, damage plan and rent-to-own terms: [Confirm with client]. School-year rental shortcut: 10 months [Confirm with client].</p><a class="button" id="rental-request" href="visit.html#contact">Start a rental request ↗</a></div><div class="section-head" style="margin-top:72px"><div class="eyebrow">Published monthly rates</div><h2>Rental rates</h2><p>Rates below are transcribed from Kline Music’s published rental page. “Used or New” means one flat rate is published.</p></div><div class="field" style="max-width:340px;margin-bottom:16px"><label for="rate-search">Search instruments</label><input id="rate-search" type="search" placeholder="Try cello, flute, trumpet…"></div><div id="rates-table"></div></section>`}
-function lessonsPage(){return `${pageHero("Make room for your next note.","Private, one-on-one lessons for all levels, from first steps to advanced musicianship.")}<div class="photo-strip photo-strip-lessons"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">LESSONS · 01</span><strong>[Approved lesson photo]</strong><small>Request a real, licensed classroom photograph from the client.</small><i>♫</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">PRACTICE</span><strong>[Piano / keys photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">INSTRUMENTS</span><strong>[Strings photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="section-head"><div class="eyebrow">Find your instrument</div><h2>Ten ways to make music.</h2><p>Explore lesson areas and choose the instrument you’d like to learn. Lesson ages, lengths and pricing are [Confirm with client].</p></div><div class="filter-row" id="lesson-filters"></div><div class="lesson-grid" id="lesson-grid"></div><div class="two-col" style="margin-top:70px"><div class="panel"><span class="tag">For beginners</span><h3>Build a strong foundation.</h3><p>Technique, note reading, rhythm and musicianship — one step at a time.</p></div><div class="panel"><span class="tag">For intermediate & advanced</span><h3>Keep stretching your sound.</h3><p>Technique, repertoire, audition preparation and exploring new styles.</p></div></div><div id="instrument-guide" class="panel" style="margin-top:65px"><div class="eyebrow">A starting point</div><h2>Which instrument might suit you?</h2><p>Choose a few preferences to see some ideas. Just a starting point – our teachers are happy to help you choose.</p><div class="form-grid"><div class="field"><label for="age-group">Age group</label><select id="age-group"><option>Child</option><option>Teen</option><option>Adult</option></select></div><div class="field"><label for="music-style">Music you enjoy</label><select id="music-style"><option>Pop & rock</option><option>Classical</option><option>Jazz</option><option>Folk & world</option><option>Not sure yet</option></select></div><div class="field"><label for="ensemble">Interested in school band or orchestra?</label><select id="ensemble"><option>Band</option><option>Orchestra</option><option>Neither / not sure</option></select></div><div class="field"><label for="space">Space at home</label><select id="space"><option>Small</option><option>Some room</option><option>Plenty of room</option></select></div></div><button class="button" id="suggest-instrument" style="margin-top:18px">Suggest instruments ↗</button><div id="suggestions" aria-live="polite"></div></div><div class="section-head" id="lesson-request" style="margin-top:75px"><div class="eyebrow">Lesson request</div><h2>Tell us what you’d love to learn.</h2><p>Lesson length and teacher availability are confirmed by the store. This form sends a request only.</p></div><form class="form-card" id="lesson-form"><div class="steps"><div class="step"><b>01</b> Your lesson</div><div class="step"><b>02</b> Preferred time</div><div class="step"><b>03</b> Your details</div></div><div class="form-grid"><div class="field"><label for="lesson-instrument">Instrument</label><select id="lesson-instrument" required>${lessonTypes.map(t=>`<option>${t[0]}</option>`).join("")}</select></div><div class="field"><label for="lesson-level">Level</label><select id="lesson-level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div class="field"><label for="student-age">Student age</label><input id="student-age" type="number" min="1" max="110" required></div><div class="field"><label for="lesson-length">Lesson length</label><select id="lesson-length"><option>30 minutes</option><option>45 minutes</option><option>60 minutes</option></select><span class="note">[Confirm with client]</span></div><div class="field"><label for="lesson-day">Preferred day</label><select id="lesson-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label for="lesson-time">Preferred start time</label><select id="lesson-time"></select></div><div class="field"><label for="lesson-name">Name</label><input id="lesson-name" required></div><div class="field"><label for="lesson-email">Email</label><input id="lesson-email" type="email" required></div><div class="field full"><label for="lesson-phone">US phone (10 digits)</label><input id="lesson-phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div></div><button class="button" type="submit" style="margin-top:22px">Send lesson request ↗</button><div id="lesson-success" aria-live="polite"></div></form></section>`}
-function repairsPage(){return `${pageHero("Care for the instrument. Keep the music going.","Band instrument repair, string instrument repair and restorations with experienced specialists.")}<section class="content-wrap"><div class="two-col"><div class="panel"><span class="tag">Band instruments</span><h2>Precision for every moving part.</h2><p>Repairs for band instruments. Technician details and pricing: [Confirm with client].</p></div><div class="panel"><span class="tag">String instruments</span><h2>Thoughtful string care.</h2><p>String instrument repairs and restorations by luthier Arnie Gamble.</p></div></div><div class="panel" style="margin-top:24px"><h3>What to bring</h3><p>Bring the instrument and any loose parts or accessories related to the issue. Specific intake requirements and turnaround times: [Confirm with client].</p></div><div class="section-head" style="margin-top:65px"><div class="eyebrow">Repair request</div><h2>Tell us what needs attention.</h2></div><form class="form-card" id="repair-form"><div class="form-grid"><div class="field"><label for="repair-type">Instrument family</label><select id="repair-type"><option>Band</option><option>String</option></select></div><div class="field"><label for="repair-instrument">Instrument</label><input id="repair-instrument" required></div><div class="field full"><label>Common issues</label><div class="filter-row">${["Sticky keys","Buzzing strings","Broken string","Dents","Cracks","Other"].map(x=>`<label class="check-row"><input type="checkbox" value="${x}">${x}</label>`).join("")}</div></div><div class="field full"><label for="repair-description">Describe the issue (max 300 characters)</label><textarea id="repair-description" maxlength="300"></textarea><span class="note"><span id="char-count">0</span>/300</span></div><div class="field full"><label for="repair-photos">Add photos of your instrument</label><label class="upload-zone" id="upload-zone" for="repair-photos"><span class="upload-icon">↥</span><span class="upload-copy"><strong>Drop your photos here or browse files</strong><small>Up to 3 photos · JPG, PNG or WebP · Maximum 8 MB each</small></span><span class="upload-action">Choose files</span><input id="repair-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div id="photo-preview" class="photo-thumbs" aria-live="polite"></div><span id="photo-count" class="upload-count">0 of 3 photos selected</span></div><div class="field"><label for="dropoff-date">Preferred drop-off date</label><input id="dropoff-date" type="date" required></div><div class="field"><label for="repair-name">Name</label><input id="repair-name" required></div><div class="field"><label for="repair-email">Email</label><input id="repair-email" type="email" required></div><div class="field full"><label for="repair-phone">US phone (10 digits)</label><input id="repair-phone" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required></div></div><button class="button" type="submit" style="margin-top:20px">Send repair request ↗</button><div id="repair-success" aria-live="polite"></div></form></section>`}
-function shopPage(){let cats=["Guitars & bass","Piano & keyboard","Band & orchestral","Ukulele","Drums & percussion","Vocal","World instruments","Audio equipment","Children’s instruments","Gifts & accessories"];return `${pageHero("Find the sound that feels like you.","Explore a wide range of instruments, sheet music and learning materials in store.")}<div class="photo-strip photo-strip-shop"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">IN STORE · 01</span><strong>[Instrument collection photo]</strong><small>Request a real, licensed store / instrument photograph.</small><i>♬</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">SHEET MUSIC</span><strong>[Sheet music photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">DISCOVER</span><strong>[Accessories photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="section-head"><div class="eyebrow">Explore in person</div><h2>Instruments for every kind of player.</h2><p>Browse categories, ask questions and get help finding the right fit. Visit us or call to check stock.</p></div><div class="service-grid">${cats.map((c,i)=>`<div class="service-card"><span class="number">${String(i+1).padStart(2,"0")} / IN STORE</span><h3>${c}</h3><p>Visit Kline Music to explore options and availability.</p></div>`).join("")}</div><div class="editorial-panel" style="margin-top:30px"><span class="pill">Printed music & learning</span><h2>Turn the page. Find your next favourite.</h2><p>Sheet music and learning materials — one of the region’s largest selections.</p></div><p class="note">No online shop or stock availability is represented on this concept website.</p></section>`}
-function aboutPage(){return `${pageHero("A Sacramento music story, since 1963.","Family-owned, rooted in community and here for every stage of your musical journey.")}<div class="photo-strip photo-strip-about"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">OUR STORY · 1963</span><strong>[Family / heritage photo]</strong><small>Ask the client for an approved family photograph.</small><i>1963</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">SACRAMENTO</span><strong>[Community music photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">MUSIC FOR ALL</span><strong>[Musician photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="two-col"><div><div class="eyebrow">Our beginnings</div><h2>One family’s love of music, shared with a city.</h2><p>Kline Music was founded in 1963 by Betty Kline. Still owned and operated by the Kline family, the store has served Sacramento musicians for more than six decades.</p><p>Today, the store brings instruments, private lessons, rentals, repairs and sheet music together under one roof.</p></div><div class="editorial-panel"><span class="pill">Sacramento · Since 1963</span><h2>For the first note, and every note after.</h2><p>A neighbourhood place for curious learners, committed players and everyone in between.</p></div></div><div class="panel" style="margin-top:28px"><h3>Community music</h3><p>Kline Music supports a community of musicians and music learners. Specific upcoming events: [Confirm with client].</p><p class="note">[Family photo – ask client]</p></div></section>`}
-function faqPage(){let qs=[["What ages can take lessons?","Lesson ages: [Confirm with client]."],["Are trial lessons available?","Trial lesson availability: [Confirm with client]."],["What should I bring to a first lesson?","Your instrument if you have one, and any materials the teacher has asked you to bring. Confirm details with the store."],["How do instrument rentals work?","Choose an instrument and review the published monthly rates on our Rentals page. Rental terms and application details should be confirmed with the store."],["Do you offer school-year rentals?","School-year rental plans are offered. Specific terms: [Confirm with client]."],["How long do repairs take?","Repair turnaround depends on the instrument and work required. Timing: [Confirm with client]."],["Can I order sheet music?","Kline Music carries sheet music and learning materials. Ask the store about a specific title or order."],["Is parking available?","Parking details: [Confirm with client]."]];return `${pageHero("A few helpful notes before you visit.","A little information to help you feel ready. If you need more detail, give us a call.")}<div class="photo-strip photo-strip-faq"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">GOOD TO KNOW</span><strong>[Music learning photo]</strong><small>Request a real, licensed music-learning photograph.</small><i>?</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">LESSONS</span><strong>[Lesson detail photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">VISIT</span><strong>[Store detail photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="faq-list">${qs.map((q,i)=>`<div class="faq-item"><button aria-expanded="false" aria-controls="faq-${i}">${q[0]} <span>＋</span></button><div class="faq-answer" id="faq-${i}" hidden>${q[1]}</div></div>`).join("")}</div></section>`}
-function visitPage(){return `${pageHero("Your next musical chapter starts here.","Come by, give us a call or send a note. We look forward to welcoming you.")}<section class="content-wrap"><div class="two-col"><div><div class="eyebrow">Find us in Sacramento</div><h2>Come in and make yourself at home.</h2><p>2200 Sutterville Road<br>Sacramento, CA 95822</p><p><a class="text-link" href="tel:+19164568742">(916) 456-8742 ↗</a></p><div class="hours-card"><h3>Store hours</h3><div id="hours-list"></div><div id="open-status" class="status">Checking store hours…</div></div></div><div><iframe title="Map showing Kline Music at 2200 Sutterville Road, Sacramento" width="100%" height="320" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=2200+Sutterville+Road+Sacramento+CA+95822&output=embed"></iframe><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=2200+Sutterville+Road+Sacramento+CA+95822">Get directions ↗</a></div></div><div class="section-head" id="contact" style="margin-top:70px"><div class="eyebrow">Contact</div><h2>How can we help?</h2><p>This concept form works in your browser and displays a confirmation. It does not send information to Kline Music.</p></div><form class="form-card" id="contact-form"><div class="form-grid"><div class="field"><label for="contact-name">Name</label><input id="contact-name" required></div><div class="field"><label for="contact-email">Email</label><input id="contact-email" type="email" required></div><div class="field"><label for="contact-phone">Phone (10 digits)</label><input id="contact-phone" pattern="[0-9]{10}" maxlength="10" inputmode="numeric"></div><div class="field"><label for="contact-topic">I’m interested in</label><select id="contact-topic"><option>Lessons</option><option>Rentals</option><option>Repairs</option><option>Instruments</option><option>Other</option></select></div><div class="field full"><label for="contact-message">Message</label><textarea id="contact-message" required></textarea></div></div><button class="button" type="submit" style="margin-top:20px">Submit message ↗</button><div id="contact-success" aria-live="polite"></div></form><div class="panel" style="margin-top:22px"><h3>Mailing list</h3><p>Join the mailing list concept form. Email collection is not connected to a mailing platform.</p><form id="mail-form" class="rate-controls"><div class="field"><label for="mail-email">Email address</label><input id="mail-email" type="email" required></div><button class="button" type="submit">Sign up ↗</button></form><div id="mail-success" aria-live="polite"></div></div></section>`}
-function notFound(){return `${pageHero("Wrong note!","This page may have moved, but the music is still playing.")}<section class="content-wrap" style="text-align:center"><a class="button" href="index.html">Back to Home ↗</a> <a class="button button-outline" href="lessons.html">Explore Lessons</a><p><a href="tel:+19164568742">(916) 456-8742</a></p></section>`}
-const renderers={index:home,lessons:lessonsPage,rentals:rentalsPage,repairs:repairsPage,shop:shopPage,about:aboutPage,faq:faqPage,visit:visitPage,"404":notFound};
-document.getElementById("page-content").innerHTML=(renderers[page]||notFound)();
-document.querySelector("[data-year]").textContent=new Date().getFullYear();
-const menu=document.querySelector(".menu-toggle"),nav=document.querySelector(".primary-nav");
-menu.addEventListener("click",()=>{let open=menu.getAttribute("aria-expanded")==="true";menu.setAttribute("aria-expanded",String(!open));menu.setAttribute("aria-label",open?"Open menu":"Close menu");nav.classList.toggle("open",!open)});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu")}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu")}});
-const hours=[["Monday",10,19],["Tuesday",10,19],["Wednesday",10,19],["Thursday",10,19],["Friday",10,19],["Saturday",10,17],["Sunday",12,16]];
-function clock(){const now=new Date(),parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(now),get=t=>parts.find(p=>p.type===t)?.value;let day=get("weekday"),h=+get("hour"),m=+get("minute"),today=hours.find(x=>x[0]===day),mins=h*60+m,open=today&&mins>=today[1]*60&&mins<today[2]*60;document.querySelectorAll("#hours-list").forEach(el=>el.innerHTML=hours.map(x=>`<div class="hours-row ${x[0]===day?"today":""}"><span>${x[0]}</span><span>${x[1]%12||12}:00 ${x[1]<12?"am":"pm"} – ${x[2]%12||12}:00 ${x[2]<12?"am":"pm"}</span></div>`).join(""));document.querySelectorAll("#open-status").forEach(el=>el.textContent=open?`Open now – closes at ${today[2]%12||12}:00 ${today[2]<12?"am":"pm"}`:`Closed – next opening ${nextOpen(day,mins)}`)}
-function nextOpen(day,mins){let idx=hours.findIndex(x=>x[0]===day);for(let n=0;n<7;n++){let x=hours[(idx+n)%7];if(n>0||mins<x[1]*60)return `${n===0?"today":x[0]} at ${x[1]%12||12}:00 ${x[1]<12?"am":"pm"}`}return "soon"}
-clock();setInterval(clock,60000);
-// Calculator acceptance checks from the brief:
+const page = document.body.dataset.page;
+
+const money = n => "$" + Number(n).toFixed(2);
+
+const services = [
+  ["01", "Private lessons", "One-on-one instruction across ten instrument families, for new players and experienced musicians.", "lessons.html"],
+  ["02", "Instrument rentals", "Published monthly rates, clear comparisons and a simple estimate before you visit.", "rentals.html"],
+  ["03", "Repairs & restorations", "Thoughtful care for band and string instruments, including luthier services.", "repairs.html"],
+  ["04", "Shop in store", "Explore instruments, accessories and musical essentials with in-person guidance.", "shop.html"],
+  ["05", "Sheet music", "Printed music and learning materials for every stage of the journey.", "shop.html"],
+  ["06", "A local music story", "Family-owned and serving Sacramento since 1963.", "about.html"]
+];
+
+const lessonTypes = [
+  ["Piano", "Keys"],
+  ["Guitar", "Strings"],
+  ["Drums", "Percussion"],
+  ["Orchestral strings", "Strings"],
+  ["Brass", "Brass & Woodwind"],
+  ["Woodwind", "Brass & Woodwind"],
+  ["Voice", "Voice"],
+  ["Ukulele", "Strings"],
+  ["Accordion", "Keys"],
+  ["Banjo & mandolin", "Strings"]
+];
+
+function pageHero(title, desc) {
+  return `<section class="page-hero"><div class="eyebrow">Kline Music · Sacramento since 1963</div><h1>${title}</h1><p>${desc}</p></section>`;
+}
+
+function home() {
+  return `<section class="hero"><div class="hero-copy reveal"><div class="eyebrow">A Sacramento music store · Since 1963</div><h1>Find your sound.<br><em>Feel at home.</em></h1><p>From the first curious note to the music you’ve spent years perfecting, there’s a place for you here.</p><div class="hero-actions"><a class="button" href="lessons.html#lesson-request">Book a Lesson <span>↗</span></a><a class="button button-outline" href="rentals.html">Rent an Instrument</a></div><div class="hero-note"><b></b> Family-owned · Community-minded · Music for all</div></div><div class="hero-visual reveal"><div class="visual-frame"><div class="hero-art" role="img" aria-label="Photo placeholder: Music teacher guiding students as they play instruments"><span class="art-orbit"></span><span class="art-staff">♫</span><span class="art-caption">[Approved instrument / lesson photo<br>to be supplied by client]</span></div><div class="visual-label"><small>Make music your own</small><strong>Every note has a beginning.</strong></div></div><div class="floating-note">A little<br>more music<br>in life.</div></div></section><div class="trust"><span><b>1963</b> · Serving Sacramento</span><span><b>Family-owned</b> & operated</span><span><b>10</b> lesson instrument types</span><span><b>All levels</b> welcome</span></div><section class="section"><div class="section-head"><div class="eyebrow">A place to begin</div><h2>Everything you need to keep the music moving.</h2><p>Good advice, useful services and a welcoming place to explore what comes next.</p></div><div class="service-grid">${services.map(s => `<a class="service-card" href="${s[3]}"><span class="number">${s[0]} / KLINE</span><h3>${s[1]}</h3><p>${s[2]}</p><span class="text-link">Explore <b>↗</b></span></a>`).join("")}</div></section><section class="split"><div class="split-inner"><div class="editorial-panel"><span class="pill">Your next note starts here</span><h2>Not sure which instrument is right?</h2><p>A few thoughtful questions can help you find a place to start.</p><a class="button" href="lessons.html#instrument-guide">Find your instrument ↗</a></div><div><div class="eyebrow">For every kind of musician</div><h2>From first lessons to lifelong practice.</h2><p>Music looks different for everyone. Whether you’re choosing a first instrument, returning to an old favourite or preparing for your next performance, we’re here to help you take the next step.</p><a class="text-link" href="about.html">Get to know Kline Music ↗</a></div></div></section><section class="section"><div class="two-col"><div><div class="eyebrow">Come by and say hello</div><h2>A neighbourhood music store, with room for everyone.</h2><p>Find us at 2200 Sutterville Road in Sacramento. Call ahead with questions about instruments, lessons or repairs.</p><a class="button" href="visit.html">Plan your visit ↗</a></div><div class="hours-card"><h3>Store hours</h3><div id="hours-list"></div><div id="open-status" class="status">Checking store hours…</div></div></div></section><section class="cta-band"><h2>There’s a little more music waiting for you.</h2><p>Let’s find the right way to begin.</p><a class="button" href="visit.html#contact">Talk with our team ↗</a></section>`;
+}
+
+function rentalsPage() {
+  return `${pageHero("The right instrument changes everything.", "Explore published monthly rental rates and estimate your rental before you visit.")}<section class="content-wrap"><div class="section-head"><div class="eyebrow">Rental estimator</div><h2>Make a confident first estimate.</h2><p>Choose an instrument, rental condition and term. Estimates use the published monthly rates below; tax, damage plan and rent-to-own terms are not included.</p></div><div class="panel"><div class="rate-controls"><div class="field"><label for="instrument-choice">Instrument</label><select id="instrument-choice"></select></div><div class="field" id="condition-wrap"><label for="condition-choice">Condition</label><select id="condition-choice"><option value="used">Used</option><option value="new">New</option></select></div><div class="field"><label for="months-choice">Number of months</label><select id="months-choice">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i === 9 ? "selected" : ""}>${i + 1} month${i ? "s" : ""}</option>`).join("")}</select></div></div><div class="rate-result"><div><span class="tag">Estimated total</span><p id="monthly-rate">Monthly rate —</p><strong id="total-rate">—</strong></div><div id="saving-note">Choose an instrument to begin.</div></div><p class="note">Tax, damage plan and rent-to-own terms: [Confirm with client]. School-year rental shortcut: 10 months [Confirm with client].</p><a class="button" id="rental-request" href="visit.html#contact">Start a rental request ↗</a></div><div class="section-head" style="margin-top:72px"><div class="eyebrow">Published monthly rates</div><h2>Rental rates</h2><p>Rates below are transcribed from Kline Music’s published rental page. “Used or New” means one flat rate is published.</p></div><div class="field" style="max-width:340px;margin-bottom:16px"><label for="rate-search">Search instruments</label><input id="rate-search" type="search" placeholder="Try cello, flute, trumpet…"></div><div id="rates-table"></div></section>`;
+}
+
+function lessonsPage() {
+  return `${pageHero("Make room for your next note.", "Private, one-on-one lessons for all levels, from first steps to advanced musicianship.")}<div class="photo-strip photo-strip-lessons"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">LESSONS · 01</span><strong>[Approved lesson photo]</strong><small>Request a real, licensed classroom photograph from the client.</small><i>♫</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">PRACTICE</span><strong>[Piano / keys photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">INSTRUMENTS</span><strong>[Strings photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="section-head"><div class="eyebrow">Find your instrument</div><h2>Ten ways to make music.</h2><p>Explore lesson areas and choose the instrument you’d like to learn. Lesson ages, lengths and pricing are [Confirm with client].</p></div><div class="filter-row" id="lesson-filters"></div><div class="lesson-grid" id="lesson-grid"></div><div class="two-col" style="margin-top:70px"><div class="panel"><span class="tag">For beginners</span><h3>Build a strong foundation.</h3><p>Technique, note reading, rhythm and musicianship — one step at a time.</p></div><div class="panel"><span class="tag">For intermediate & advanced</span><h3>Keep stretching your sound.</h3><p>Technique, repertoire, audition preparation and exploring new styles.</p></div></div><div id="instrument-guide" class="panel" style="margin-top:65px"><div class="eyebrow">A starting point</div><h2>Which instrument might suit you?</h2><p>Choose a few preferences to see some ideas. Just a starting point – our teachers are happy to help you choose.</p><div class="form-grid"><div class="field"><label for="age-group">Age group</label><select id="age-group"><option>Child</option><option>Teen</option><option>Adult</option></select></div><div class="field"><label for="music-style">Music you enjoy</label><select id="music-style"><option>Pop & rock</option><option>Classical</option><option>Jazz</option><option>Folk & world</option><option>Not sure yet</option></select></div><div class="field"><label for="ensemble">Interested in school band or orchestra?</label><select id="ensemble"><option>Band</option><option>Orchestra</option><option>Neither / not sure</option></select></div><div class="field"><label for="space">Space at home</label><select id="space"><option>Small</option><option>Some room</option><option>Plenty of room</option></select></div></div><button class="button" id="suggest-instrument" style="margin-top:18px">Suggest instruments ↗</button><div id="suggestions" aria-live="polite"></div></div><div class="section-head" id="lesson-request" style="margin-top:75px"><div class="eyebrow">Lesson request</div><h2>Tell us what you’d love to learn.</h2><p>Lesson length and teacher availability are confirmed by the store. This form sends a request only.</p></div><form class="form-card" id="lesson-form"><div class="steps"><div class="step"><b>01</b> Your lesson</div><div class="step"><b>02</b> Preferred time</div><div class="step"><b>03</b> Your details</div></div><div class="form-grid"><div class="field"><label for="lesson-instrument">Instrument</label><select id="lesson-instrument" required>${lessonTypes.map(t => `<option>${t[0]}</option>`).join("")}</select></div><div class="field"><label for="lesson-level">Level</label><select id="lesson-level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div class="field"><label for="student-age">Student age</label><input id="student-age" type="number" min="1" max="110" required></div><div class="field"><label for="lesson-length">Lesson length</label><select id="lesson-length"><option>30 minutes</option><option>45 minutes</option><option>60 minutes</option></select><span class="note">[Confirm with client]</span></div><div class="field"><label for="lesson-day">Preferred day</label><select id="lesson-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label for="lesson-time">Preferred start time</label><select id="lesson-time"></select></div><div class="field"><label for="lesson-name">Name</label><input id="lesson-name" required></div><div class="field"><label for="lesson-email">Email</label><input id="lesson-email" type="email" required></div><div class="field full"><label for="lesson-phone">US phone (10 digits)</label><input id="lesson-phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div></div><button class="button" type="submit" style="margin-top:22px">Send lesson request ↗</button><div id="lesson-success" aria-live="polite"></div></form></section>`;
+}
+
+function repairsPage() {
+  return `${pageHero("Care for the instrument. Keep the music going.", "Band instrument repair, string instrument repair and restorations with experienced specialists.")}<section class="content-wrap"><div class="two-col"><div class="panel"><span class="tag">Band instruments</span><h2>Precision for every moving part.</h2><p>Repairs for band instruments. Technician details and pricing: [Confirm with client].</p></div><div class="panel"><span class="tag">String instruments</span><h2>Thoughtful string care.</h2><p>String instrument repairs and restorations by luthier Arnie Gamble.</p></div></div><div class="panel" style="margin-top:24px"><h3>What to bring</h3><p>Bring the instrument and any loose parts or accessories related to the issue. Specific intake requirements and turnaround times: [Confirm with client].</p></div><div class="section-head" style="margin-top:65px"><div class="eyebrow">Repair request</div><h2>Tell us what needs attention.</h2></div><form class="form-card" id="repair-form"><div class="form-grid"><div class="field"><label for="repair-type">Instrument family</label><select id="repair-type"><option>Band</option><option>String</option></select></div><div class="field"><label for="repair-instrument">Instrument</label><input id="repair-instrument" required></div><div class="field full"><label>Common issues</label><div class="filter-row">${["Sticky keys", "Buzzing strings", "Broken string", "Dents", "Cracks", "Other"].map(x => `<label class="check-row"><input type="checkbox" value="${x}">${x}</label>`).join("")}</div></div><div class="field full"><label for="repair-description">Describe the issue (max 300 characters)</label><textarea id="repair-description" maxlength="300"></textarea><span class="note"><span id="char-count">0</span>/300</span></div><div class="field full"><label for="repair-photos">Add photos of your instrument</label><label class="upload-zone" id="upload-zone" for="repair-photos"><span class="upload-icon">↥</span><span class="upload-copy"><strong>Drop your photos here or browse files</strong><small>Up to 3 photos · JPG, PNG or WebP · Maximum 8 MB each</small></span><span class="upload-action">Choose files</span><input id="repair-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div id="photo-preview" class="photo-thumbs" aria-live="polite"></div><span id="photo-count" class="upload-count">0 of 3 photos selected</span></div><div class="field"><label for="dropoff-date">Preferred drop-off date</label><input id="dropoff-date" type="date" required></div><div class="field"><label for="repair-name">Name</label><input id="repair-name" required></div><div class="field"><label for="repair-email">Email</label><input id="repair-email" type="email" required></div><div class="field full"><label for="repair-phone">US phone (10 digits)</label><input id="repair-phone" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required></div></div><button class="button" type="submit" style="margin-top:20px">Send repair request ↗</button><div id="repair-success" aria-live="polite"></div></form></section>`;
+}
+
+function shopPage() {
+  const cats = ["Guitars & bass", "Piano & keyboard", "Band & orchestral", "Ukulele", "Drums & percussion", "Vocal", "World instruments", "Audio equipment", "Children’s instruments", "Gifts & accessories"];
+
+  return `${pageHero("Find the sound that feels like you.", "Explore a wide range of instruments, sheet music and learning materials in store.")}<div class="photo-strip photo-strip-shop"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">IN STORE · 01</span><strong>[Instrument collection photo]</strong><small>Request a real, licensed store / instrument photograph.</small><i>♬</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">SHEET MUSIC</span><strong>[Sheet music photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">DISCOVER</span><strong>[Accessories photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="section-head"><div class="eyebrow">Explore in person</div><h2>Instruments for every kind of player.</h2><p>Browse categories, ask questions and get help finding the right fit. Visit us or call to check stock.</p></div><div class="service-grid">${cats.map((c, i) => `<div class="service-card"><span class="number">${String(i + 1).padStart(2, "0")} / IN STORE</span><h3>${c}</h3><p>Visit Kline Music to explore options and availability.</p></div>`).join("")}</div><div class="editorial-panel" style="margin-top:30px"><span class="pill">Printed music & learning</span><h2>Turn the page. Find your next favourite.</h2><p>Sheet music and learning materials — one of the region’s largest selections.</p></div><p class="note">No online shop or stock availability is represented on this concept website.</p></section>`;
+}
+
+function aboutPage() {
+  return `${pageHero("A Sacramento music story, since 1963.", "Family-owned, rooted in community and here for every stage of your musical journey.")}<div class="photo-strip photo-strip-about"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">OUR STORY · 1963</span><strong>[Family / heritage photo]</strong><small>Ask the client for an approved family photograph.</small><i>1963</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">SACRAMENTO</span><strong>[Community music photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">MUSIC FOR ALL</span><strong>[Musician photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="two-col"><div><div class="eyebrow">Our beginnings</div><h2>One family’s love of music, shared with a city.</h2><p>Kline Music was founded in 1963 by Betty Kline. Still owned and operated by the Kline family, the store has served Sacramento musicians for more than six decades.</p><p>Today, the store brings instruments, private lessons, rentals, repairs and sheet music together under one roof.</p></div><div class="editorial-panel"><span class="pill">Sacramento · Since 1963</span><h2>For the first note, and every note after.</h2><p>A neighbourhood place for curious learners, committed players and everyone in between.</p></div></div><div class="panel" style="margin-top:28px"><h3>Community music</h3><p>Kline Music supports a community of musicians and music learners. Specific upcoming events: [Confirm with client].</p><p class="note">[Family photo – ask client]</p></div></section>`;
+}
+
+function faqPage() {
+  const qs = [
+    ["What ages can take lessons?", "Lesson ages: [Confirm with client]."],
+    ["Are trial lessons available?", "Trial lesson availability: [Confirm with client]."],
+    ["What should I bring to a first lesson?", "Your instrument if you have one, and any materials the teacher has asked you to bring. Confirm details with the store."],
+    ["How do instrument rentals work?", "Choose an instrument and review the published monthly rates on our Rentals page. Rental terms and application details should be confirmed with the store."],
+    ["Do you offer school-year rentals?", "School-year rental plans are offered. Specific terms: [Confirm with client]."],
+    ["How long do repairs take?", "Repair turnaround depends on the instrument and work required. Timing: [Confirm with client]."],
+    ["Can I order sheet music?", "Kline Music carries sheet music and learning materials. Ask the store about a specific title or order."],
+    ["Is parking available?", "Parking details: [Confirm with client]."]
+  ];
+
+  return `${pageHero("A few helpful notes before you visit.", "A little information to help you feel ready. If you need more detail, give us a call.")}<div class="photo-strip photo-strip-faq"><div class="photo-placeholder photo-placeholder-tall"><span class="photo-kicker">GOOD TO KNOW</span><strong>[Music learning photo]</strong><small>Request a real, licensed music-learning photograph.</small><i>?</i></div><div class="photo-side"><div class="photo-placeholder photo-placeholder-keys"><span class="photo-kicker">LESSONS</span><strong>[Lesson detail photo]</strong><small>Client-approved stock image</small></div><div class="photo-placeholder photo-placeholder-strings"><span class="photo-kicker">VISIT</span><strong>[Store detail photo]</strong><small>Client-approved stock image</small></div></div></div><section class="content-wrap"><div class="faq-list">${qs.map((q, i) => `<div class="faq-item"><button aria-expanded="false" aria-controls="faq-${i}">${q[0]} <span>＋</span></button><div class="faq-answer" id="faq-${i}" hidden>${q[1]}</div></div>`).join("")}</div></section>`;
+}
+
+function visitPage() {
+  return `${pageHero("Your next musical chapter starts here.", "Come by, give us a call or send a note. We look forward to welcoming you.")}<section class="content-wrap"><div class="two-col"><div><div class="eyebrow">Find us in Sacramento</div><h2>Come in and make yourself at home.</h2><p>2200 Sutterville Road<br>Sacramento, CA 95822</p><p><a class="text-link" href="tel:+19164568742">(916) 456-8742 ↗</a></p><div class="hours-card"><h3>Store hours</h3><div id="hours-list"></div><div id="open-status" class="status">Checking store hours…</div></div></div><div><iframe title="Map showing Kline Music at 2200 Sutterville Road, Sacramento" width="100%" height="320" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=2200+Sutterville+Road+Sacramento+CA+95822&output=embed"></iframe><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=2200+Sutterville+Road+Sacramento+CA+95822">Get directions ↗</a></div></div><div class="section-head" id="contact" style="margin-top:70px"><div class="eyebrow">Contact</div><h2>How can we help?</h2><p>This concept form works in your browser and displays a confirmation. It does not send information to Kline Music.</p></div><form class="form-card" id="contact-form"><div class="form-grid"><div class="field"><label for="contact-name">Name</label><input id="contact-name" required></div><div class="field"><label for="contact-email">Email</label><input id="contact-email" type="email" required></div><div class="field"><label for="contact-phone">Phone (10 digits)</label><input id="contact-phone" pattern="[0-9]{10}" maxlength="10" inputmode="numeric"></div><div class="field"><label for="contact-topic">I’m interested in</label><select id="contact-topic"><option>Lessons</option><option>Rentals</option><option>Repairs</option><option>Instruments</option><option>Other</option></select></div><div class="field full"><label for="contact-message">Message</label><textarea id="contact-message" required></textarea></div></div><button class="button" type="submit" style="margin-top:20px">Submit message ↗</button><div id="contact-success" aria-live="polite"></div></form><div class="panel" style="margin-top:22px"><h3>Mailing list</h3><p>Join the mailing list concept form. Email collection is not connected to a mailing platform.</p><form id="mail-form" class="rate-controls"><div class="field"><label for="mail-email">Email address</label><input id="mail-email" type="email" required></div><button class="button" type="submit">Sign up ↗</button></form><div id="mail-success" aria-live="polite"></div></div></section>`;
+}
+
+function notFound() {
+  return `${pageHero("Wrong note!", "This page may have moved, but the music is still playing.")}<section class="content-wrap" style="text-align:center"><a class="button" href="index.html">Back to Home ↗</a> <a class="button button-outline" href="lessons.html">Explore Lessons</a><p><a href="tel:+19164568742">(916) 456-8742</a></p></section>`;
+}
+
+const renderers = {
+  index: home,
+  lessons: lessonsPage,
+  rentals: rentalsPage,
+  repairs: repairsPage,
+  shop: shopPage,
+  about: aboutPage,
+  faq: faqPage,
+  visit: visitPage,
+  "404": notFound
+};
+
+document.getElementById("page-content").innerHTML = (renderers[page] || notFound)();
+
+const yearElement = document.querySelector("[data-year]");
+
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
+
+// Mobile navigation
+const menu = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".primary-nav");
+
+if (menu && nav) {
+  menu.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") === "true";
+
+    menu.setAttribute("aria-expanded", String(!open));
+    menu.setAttribute("aria-label", open ? "Open menu" : "Close menu");
+    nav.classList.toggle("open", !open);
+  });
+
+  nav.querySelectorAll("a").forEach(a => {
+    a.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menu.setAttribute("aria-expanded", "false");
+      menu.setAttribute("aria-label", "Open menu");
+    });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      nav.classList.remove("open");
+      menu.setAttribute("aria-expanded", "false");
+      menu.setAttribute("aria-label", "Open menu");
+    }
+  });
+}
+
+// Store hours
+const hours = [
+  ["Monday", 10, 19],
+  ["Tuesday", 10, 19],
+  ["Wednesday", 10, 19],
+  ["Thursday", 10, 19],
+  ["Friday", 10, 19],
+  ["Saturday", 10, 17],
+  ["Sunday", 12, 16]
+];
+
+function clock() {
+  const now = new Date();
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "long",
+    hour: "numeric",
+    minute: "numeric",
+    hour12: false
+  }).formatToParts(now);
+
+  const get = type => parts.find(part => part.type === type)?.value;
+
+  const day = get("weekday");
+  const h = Number(get("hour"));
+  const m = Number(get("minute"));
+
+  const today = hours.find(item => item[0] === day);
+  const mins = h * 60 + m;
+  const open = today && mins >= today[1] * 60 && mins < today[2] * 60;
+
+  // Render the weekly schedule only once.
+  document.querySelectorAll("#hours-list").forEach(el => {
+    if (el.dataset.rendered === "true") return;
+
+    el.innerHTML = hours.map(item =>
+      `<div class="hours-row" data-day="${item[0]}">
+        <span>${item[0]}</span>
+        <span>${item[1] % 12 || 12}:00 ${item[1] < 12 ? "am" : "pm"} – ${item[2] % 12 || 12}:00 ${item[2] < 12 ? "am" : "pm"}</span>
+      </div>`
+    ).join("");
+
+    el.dataset.rendered = "true";
+  });
+
+  // Update only the current-day highlight.
+  document.querySelectorAll("#hours-list .hours-row").forEach(row => {
+    row.classList.toggle("today", row.dataset.day === day);
+  });
+
+  // Update the store status.
+  document.querySelectorAll("#open-status").forEach(el => {
+    el.textContent = open
+      ? `Open now – closes at ${today[2] % 12 || 12}:00 ${today[2] < 12 ? "am" : "pm"}`
+      : `Closed – next opening ${nextOpen(day, mins)}`;
+  });
+}
+
+function nextOpen(day, mins) {
+  const idx = hours.findIndex(item => item[0] === day);
+
+  for (let n = 0; n < 7; n++) {
+    const item = hours[(idx + n) % 7];
+
+    if (n > 0 || mins < item[1] * 60) {
+      return `${n === 0 ? "today" : item[0]} at ${item[1] % 12 || 12}:00 ${item[1] < 12 ? "am" : "pm"}`;
+    }
+  }
+
+  return "soon";
+}
+
+clock();
+setInterval(clock, 60000);
+
+// Rental calculator acceptance checks:
 // Clarinet, used, 10 months = $300.
 // Alto Sax, new, 10 months = $650.
 // Cello, used vs. new, 10 months = $100 difference.
-async function loadRates(){let r=await fetch("data/rentals.json"),data=await r.json(),sel=document.getElementById("instrument-choice");if(!sel)return;window.rentalData=data;sel.innerHTML=data.map((x,i)=>`<option value="${i}">${x.instrument}</option>`).join("");function calc(){let x=data[+sel.value],months=+document.getElementById("months-choice").value,condition=document.getElementById("condition-choice"),isFlat=x.new===null;document.getElementById("condition-wrap").style.display=isFlat?"none":"flex";let price=isFlat?x.used:x[condition.value];document.getElementById("monthly-rate").textContent=`${money(price)} per month · ${months} month${months===1?"":"s"}`;document.getElementById("total-rate").textContent=money(price*months);document.getElementById("saving-note").textContent=!isFlat&&x.new!==x.used?`Used vs. new difference: ${money(Math.abs(x.new-x.used)*months)} over ${months} months`:"One published flat rate";document.getElementById("rental-request").href=`visit.html?instrument=${encodeURIComponent(x.instrument)}#contact`}[sel,document.getElementById("condition-choice"),document.getElementById("months-choice")].forEach(x=>x.addEventListener("change",calc));calc();let search=document.getElementById("rate-search"),table=document.getElementById("rates-table");function draw(){let q=search.value.toLowerCase(),rows=data.filter(x=>x.instrument.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));let groups=[...new Set(rows.map(x=>x.group))];table.innerHTML=groups.map(g=>`<h3 style="margin:28px 0 12px">${g}</h3><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Used / Used or New</th><th>New</th></tr></thead><tbody>${rows.filter(x=>x.group===g).map(x=>`<tr><td>${x.instrument}</td><td>${money(x.used)}</td><td>${x.new===null?"—":money(x.new)}</td></tr>`).join("")}</tbody></table></div>`).join("")}search.addEventListener("input",draw);draw()}
-loadRates();
-if(page==="lessons"){let filters=["All","Strings","Keys","Brass & Woodwind","Percussion","Voice"],active="All",grid=document.getElementById("lesson-grid");let fs=document.getElementById("lesson-filters");fs.innerHTML=filters.map(x=>`<button class="${x==="All"?"active":""}" data-filter="${x}">${x}</button>`).join("");function draw(){grid.innerHTML=lessonTypes.filter(x=>active==="All"||x[1]===active).map(x=>`<div class="lesson-item"><span class="tag">${x[1]}</span><h3>${x[0]}</h3><p>Private one-on-one instruction. Lesson details [Confirm with client].</p><a class="text-link" href="#lesson-request" data-instrument="${x[0]}">Request a lesson ↗</a></div>`).join("");grid.querySelectorAll("[data-instrument]").forEach(a=>a.addEventListener("click",()=>{document.getElementById("lesson-instrument").value=a.dataset.instrument}))}fs.addEventListener("click",e=>{if(e.target.dataset.filter){active=e.target.dataset.filter;fs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===e.target));draw()}});draw();let d=document.getElementById("lesson-day"),t=document.getElementById("lesson-time"),len=document.getElementById("lesson-length");function times(){let hoursByDay=d.value==="Sunday"?[12,16]:d.value==="Saturday"?[10,17]:[10,19],dur=+len.value.split(" ")[0],opts=[];for(let m=hoursByDay[0]*60;m+dur<=hoursByDay[1]*60;m+=30){let h=Math.floor(m/60),mi=m%60;opts.push(`${h%12||12}:${String(mi).padStart(2,"0")} ${h<12?"am":"pm"}`)}t.innerHTML=opts.map(x=>`<option>${x}</option>`).join("")}d.addEventListener("change",times);len.addEventListener("change",times);times();let params=new URLSearchParams(location.search);if(params.get("instrument"))document.getElementById("lesson-instrument").value=params.get("instrument");document.getElementById("suggest-instrument").addEventListener("click",()=>{let e=document.getElementById("ensemble").value,s=document.getElementById("space").value,ideas=e==="Orchestra"?["Violin","Viola","Cello"]:e==="Band"?["Flute","Clarinet","Trumpet"]:s==="Small"?["Ukulele","Voice","Flute"]:["Guitar","Piano","Drums"];document.getElementById("suggestions").innerHTML=`<div class="filter-row">${ideas.map(x=>`<a class="button button-outline" href="#lesson-request" data-pick="${x}">${x} · Book a lesson</a>`).join("")}</div>`;document.querySelectorAll("[data-pick]").forEach(a=>a.addEventListener("click",()=>document.getElementById("lesson-instrument").value=a.dataset.pick))});document.getElementById("lesson-form").addEventListener("submit",e=>{e.preventDefault();document.getElementById("lesson-success").innerHTML='<div class="form-success">This is a request only – Kline Music will call you to confirm a teacher and time.</div>';e.target.reset();times()})}
-if(page==="repairs"){let desc=document.getElementById("repair-description"),files=document.getElementById("repair-photos"),zone=document.getElementById("upload-zone"),preview=document.getElementById("photo-preview");desc.addEventListener("input",()=>document.getElementById("char-count").textContent=desc.value.length);function renderPhotos(){let f=[...files.files];preview.innerHTML="";f.forEach((x,i)=>{let card=document.createElement("div");card.className="photo-thumb";let img=document.createElement("img");img.alt="Preview of "+x.name;img.src=URL.createObjectURL(x);let cap=document.createElement("span");cap.textContent=x.name;let remove=document.createElement("button");remove.type="button";remove.className="photo-remove";remove.setAttribute("aria-label","Remove "+x.name);remove.textContent="×";remove.addEventListener("click",()=>{let dt=new DataTransfer();[...files.files].forEach((file,j)=>{if(j!==i)dt.items.add(file)});files.files=dt.files;renderPhotos()});card.append(img,cap,remove);preview.append(card)});let count=document.getElementById("photo-count");if(count)count.textContent=`${f.length} of 3 photos selected`}files.addEventListener("change",()=>{let f=[...files.files];if(f.length>3||f.some(x=>x.size>8*1024*1024)||f.some(x=>!/^image\/(jpeg|png|webp)$/.test(x.type))){alert("Choose up to 3 JPG, PNG or WebP images, each no larger than 8 MB.");files.value="";preview.innerHTML="";return}renderPhotos()});["dragenter","dragover"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add("dragover")}));["dragleave","drop"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove("dragover")}));zone.addEventListener("drop",e=>{let dt=new DataTransfer();[...e.dataTransfer.files].slice(0,3).forEach(f=>dt.items.add(f));files.files=dt.files;files.dispatchEvent(new Event("change"))});let date=document.getElementById("dropoff-date");date.min=new Date().toISOString().slice(0,10);document.getElementById("repair-form").addEventListener("submit",e=>{e.preventDefault();document.getElementById("repair-success").innerHTML='<div class="form-success">Your repair request is ready. This concept form does not send it to the store.</div>';e.target.reset();preview.innerHTML=""})}
-if(page==="faq")document.querySelectorAll(".faq-item button").forEach(b=>b.addEventListener("click",()=>{let open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));b.querySelector("span").textContent=open?"＋":"−";document.getElementById(b.getAttribute("aria-controls")).hidden=open}));
-const contactParams=new URLSearchParams(location.search);
-if(contactParams.get("instrument") && document.getElementById("contact-message")){
-  document.getElementById("contact-message").value=`I'm interested in a ${contactParams.get("instrument")} rental.`;
-  const topic=document.getElementById("contact-topic"); if(topic) topic.value="Rentals";
+
+async function loadRates() {
+  // Do not fetch rental data on pages that do not use it.
+  if (page !== "rentals") return;
+
+  const sel = document.getElementById("instrument-choice");
+  const search = document.getElementById("rate-search");
+  const table = document.getElementById("rates-table");
+
+  if (!sel || !search || !table) return;
+
+  try {
+    const response = await fetch("data/rentals.json");
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid rental data.");
+    }
+
+    window.rentalData = data;
+
+    sel.innerHTML = data.map((item, index) =>
+      `<option value="${index}">${item.instrument}</option>`
+    ).join("");
+
+    const condition = document.getElementById("condition-choice");
+    const monthsSelect = document.getElementById("months-choice");
+    const conditionWrap = document.getElementById("condition-wrap");
+    const monthlyRate = document.getElementById("monthly-rate");
+    const totalRate = document.getElementById("total-rate");
+    const savingNote = document.getElementById("saving-note");
+    const rentalRequest = document.getElementById("rental-request");
+
+    function calc() {
+      const item = data[Number(sel.value)];
+
+      if (!item) return;
+
+      const months = Number(monthsSelect.value);
+      const isFlat = item.new === null;
+
+      conditionWrap.style.display = isFlat ? "none" : "flex";
+
+      const price = isFlat ? item.used : item[condition.value];
+
+      monthlyRate.textContent =
+        `${money(price)} per month · ${months} month${months === 1 ? "" : "s"}`;
+
+      totalRate.textContent = money(price * months);
+
+      savingNote.textContent =
+        !isFlat && item.new !== item.used
+          ? `Used vs. new difference: ${money(Math.abs(item.new - item.used) * months)} over ${months} months`
+          : "One published flat rate";
+
+      rentalRequest.href =
+        `visit.html?instrument=${encodeURIComponent(item.instrument)}#contact`;
+    }
+
+    [sel, condition, monthsSelect].forEach(element => {
+      element.addEventListener("change", calc);
+    });
+
+    function draw() {
+      const query = search.value.toLowerCase();
+
+      const rows = data.filter(item =>
+        item.instrument.toLowerCase().includes(query) ||
+        item.group.toLowerCase().includes(query)
+      );
+
+      const groups = [...new Set(rows.map(item => item.group))];
+
+      table.innerHTML = groups.map(group =>
+        `<h3 style="margin:28px 0 12px">${group}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Instrument</th>
+                <th>Used / Used or New</th>
+                <th>New</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.filter(item => item.group === group).map(item =>
+          `<tr>
+                  <td>${item.instrument}</td>
+                  <td>${money(item.used)}</td>
+                  <td>${item.new === null ? "—" : money(item.new)}</td>
+                </tr>`
+        ).join("")}
+            </tbody>
+          </table>
+        </div>`
+      ).join("");
+    }
+
+    search.addEventListener("input", draw);
+
+    calc();
+    draw();
+
+  } catch (error) {
+    console.error("Rental rates could not be loaded:", error);
+    table.textContent = "Rental rates are temporarily unavailable. Please contact the store.";
+  }
 }
-["contact-form","mail-form"].forEach(id=>{let f=document.getElementById(id);if(f)f.addEventListener("submit",e=>{e.preventDefault();let target=id==="contact-form"?"contact-success":"mail-success";document.getElementById(target).innerHTML='<div class="form-success">Thank you. This concept form has recorded your confirmation in the browser only; nothing was sent to Kline Music.</div>';f.reset()})});
+
+loadRates();
+
+// Lessons page
+if (page === "lessons") {
+  const filters = ["All", "Strings", "Keys", "Brass & Woodwind", "Percussion", "Voice"];
+
+  let active = "All";
+
+  const grid = document.getElementById("lesson-grid");
+  const fs = document.getElementById("lesson-filters");
+
+  fs.innerHTML = filters.map(item =>
+    `<button class="${item === "All" ? "active" : ""}" data-filter="${item}">${item}</button>`
+  ).join("");
+
+  function drawLessons() {
+    grid.innerHTML = lessonTypes
+      .filter(item => active === "All" || item[1] === active)
+      .map(item =>
+        `<div class="lesson-item">
+          <span class="tag">${item[1]}</span>
+          <h3>${item[0]}</h3>
+          <p>Private one-on-one instruction. Lesson details [Confirm with client].</p>
+          <a class="text-link" href="#lesson-request" data-instrument="${item[0]}">Request a lesson ↗</a>
+        </div>`
+      ).join("");
+
+    grid.querySelectorAll("[data-instrument]").forEach(a => {
+      a.addEventListener("click", () => {
+        document.getElementById("lesson-instrument").value = a.dataset.instrument;
+      });
+    });
+  }
+
+  fs.addEventListener("click", event => {
+    if (event.target.dataset.filter) {
+      active = event.target.dataset.filter;
+
+      fs.querySelectorAll("button").forEach(button => {
+        button.classList.toggle("active", button === event.target);
+      });
+
+      drawLessons();
+    }
+  });
+
+  drawLessons();
+
+  const daySelect = document.getElementById("lesson-day");
+  const timeSelect = document.getElementById("lesson-time");
+  const lengthSelect = document.getElementById("lesson-length");
+
+  function times() {
+    const hoursByDay =
+      daySelect.value === "Sunday" ? [12, 16] :
+        daySelect.value === "Saturday" ? [10, 17] :
+          [10, 19];
+
+    const duration = Number(lengthSelect.value.split(" ")[0]);
+    const options = [];
+
+    for (
+      let minutes = hoursByDay[0] * 60;
+      minutes + duration <= hoursByDay[1] * 60;
+      minutes += 30
+    ) {
+      const hour = Math.floor(minutes / 60);
+      const minute = minutes % 60;
+
+      options.push(
+        `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`
+      );
+    }
+
+    timeSelect.innerHTML = options.map(item => `<option>${item}</option>`).join("");
+  }
+
+  daySelect.addEventListener("change", times);
+  lengthSelect.addEventListener("change", times);
+
+  times();
+
+  const params = new URLSearchParams(location.search);
+
+  if (params.get("instrument")) {
+    document.getElementById("lesson-instrument").value = params.get("instrument");
+  }
+
+  document.getElementById("suggest-instrument").addEventListener("click", () => {
+    const ensemble = document.getElementById("ensemble").value;
+    const space = document.getElementById("space").value;
+
+    const ideas =
+      ensemble === "Orchestra" ? ["Violin", "Viola", "Cello"] :
+        ensemble === "Band" ? ["Flute", "Clarinet", "Trumpet"] :
+          space === "Small" ? ["Ukulele", "Voice", "Flute"] :
+            ["Guitar", "Piano", "Drums"];
+
+    document.getElementById("suggestions").innerHTML =
+      `<div class="filter-row">${ideas.map(item =>
+        `<a class="button button-outline" href="#lesson-request" data-pick="${item}">${item} · Book a lesson</a>`
+      ).join("")}</div>`;
+
+    document.querySelectorAll("[data-pick]").forEach(a => {
+      a.addEventListener("click", () => {
+        document.getElementById("lesson-instrument").value = a.dataset.pick;
+      });
+    });
+  });
+
+  document.getElementById("lesson-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    document.getElementById("lesson-success").innerHTML =
+      '<div class="form-success">This is a request only – Kline Music will call you to confirm a teacher and time.</div>';
+
+    event.target.reset();
+    times();
+  });
+}
+
+// Repairs page
+if (page === "repairs") {
+  const desc = document.getElementById("repair-description");
+  const files = document.getElementById("repair-photos");
+  const zone = document.getElementById("upload-zone");
+  const preview = document.getElementById("photo-preview");
+
+  let photoUrls = [];
+
+  function clearPhotoPreviews() {
+    photoUrls.forEach(url => URL.revokeObjectURL(url));
+    photoUrls = [];
+    preview.innerHTML = "";
+  }
+
+  desc.addEventListener("input", () => {
+    document.getElementById("char-count").textContent = desc.value.length;
+  });
+
+  function renderPhotos() {
+    clearPhotoPreviews();
+
+    const selectedFiles = [...files.files];
+
+    selectedFiles.forEach((file, index) => {
+      const card = document.createElement("div");
+      card.className = "photo-thumb";
+
+      const img = document.createElement("img");
+      img.alt = "Preview of " + file.name;
+
+      const imageUrl = URL.createObjectURL(file);
+      photoUrls.push(imageUrl);
+      img.src = imageUrl;
+
+      const cap = document.createElement("span");
+      cap.textContent = file.name;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "photo-remove";
+      remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.textContent = "×";
+
+      remove.addEventListener("click", () => {
+        const dt = new DataTransfer();
+
+        [...files.files].forEach((item, itemIndex) => {
+          if (itemIndex !== index) {
+            dt.items.add(item);
+          }
+        });
+
+        files.files = dt.files;
+        renderPhotos();
+      });
+
+      card.append(img, cap, remove);
+      preview.append(card);
+    });
+
+    const count = document.getElementById("photo-count");
+
+    if (count) {
+      count.textContent = `${selectedFiles.length} of 3 photos selected`;
+    }
+  }
+
+  files.addEventListener("change", () => {
+    const selectedFiles = [...files.files];
+
+    const invalid =
+      selectedFiles.length > 3 ||
+      selectedFiles.some(file => file.size > 8 * 1024 * 1024) ||
+      selectedFiles.some(file => !/^image\/(jpeg|png|webp)$/.test(file.type));
+
+    if (invalid) {
+      alert("Choose up to 3 JPG, PNG or WebP images, each no larger than 8 MB.");
+
+      files.value = "";
+      clearPhotoPreviews();
+
+      document.getElementById("photo-count").textContent =
+        "0 of 3 photos selected";
+
+      return;
+    }
+
+    renderPhotos();
+  });
+
+  ["dragenter", "dragover"].forEach(eventName => {
+    zone.addEventListener(eventName, event => {
+      event.preventDefault();
+      zone.classList.add("dragover");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(eventName => {
+    zone.addEventListener(eventName, event => {
+      event.preventDefault();
+      zone.classList.remove("dragover");
+    });
+  });
+
+  zone.addEventListener("drop", event => {
+    const dt = new DataTransfer();
+
+    [...event.dataTransfer.files].slice(0, 3).forEach(file => {
+      dt.items.add(file);
+    });
+
+    files.files = dt.files;
+    files.dispatchEvent(new Event("change"));
+  });
+
+  const date = document.getElementById("dropoff-date");
+  date.min = new Date().toISOString().slice(0, 10);
+
+  document.getElementById("repair-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    document.getElementById("repair-success").innerHTML =
+      '<div class="form-success">Your repair request is ready. This concept form does not send it to the store.</div>';
+
+    event.target.reset();
+    clearPhotoPreviews();
+
+    document.getElementById("photo-count").textContent =
+      "0 of 3 photos selected";
+
+    document.getElementById("char-count").textContent = "0";
+  });
+}
+
+// FAQ page
+if (page === "faq") {
+  document.querySelectorAll(".faq-item button").forEach(button => {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") === "true";
+
+      button.setAttribute("aria-expanded", String(!open));
+      button.querySelector("span").textContent = open ? "＋" : "−";
+
+      document.getElementById(button.getAttribute("aria-controls")).hidden = open;
+    });
+  });
+}
+
+// Contact form query parameters
+const contactParams = new URLSearchParams(location.search);
+
+if (contactParams.get("instrument") && document.getElementById("contact-message")) {
+  document.getElementById("contact-message").value =
+    `I'm interested in a ${contactParams.get("instrument")} rental.`;
+
+  const topic = document.getElementById("contact-topic");
+
+  if (topic) {
+    topic.value = "Rentals";
+  }
+}
+
+// Contact and mailing-list forms
+["contact-form", "mail-form"].forEach(id => {
+  const form = document.getElementById(id);
+
+  if (form) {
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const target = id === "contact-form"
+        ? "contact-success"
+        : "mail-success";
+
+      document.getElementById(target).innerHTML =
+        '<div class="form-success">Thank you. This concept form has recorded your confirmation in the browser only; nothing was sent to Kline Music.</div>';
+
+      form.reset();
+    });
+  }
+});
