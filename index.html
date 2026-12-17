@@ -6,25 +6,64 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Kline Music | Sacramento Music Store</title>
+
     <meta name="description"
-        content="Discover quality musical instruments, music lessons, rentals and repairs at Kline Music in Sacramento, California.">
+        content="Explore instruments, lessons, rentals and repairs at Kline Music, Sacramento's family-owned music store since 1963.">
 
     <meta name="theme-color" content="#211925">
+    <meta name="robots" content="index, follow">
 
+    <link rel="canonical" href="https://saharrezahi34-lab.github.io/kline-music/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Kline Music">
+    <meta property="og:title" content="Kline Music | Sacramento Music Store">
+    <meta property="og:description"
+        content="Explore instruments, private lessons, rentals and repairs at Kline Music, Sacramento's family-owned music store since 1963.">
+    <meta property="og:url" content="https://saharrezahi34-lab.github.io/kline-music/">
+    <meta property="og:image"
+        content="https://saharrezahi34-lab.github.io/kline-music/assets/images/instrument-collection.webp">
+    <meta property="og:image:secure_url"
+        content="https://saharrezahi34-lab.github.io/kline-music/assets/images/instrument-collection.webp">
+    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image:alt" content="A collection of musical instruments">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Kline Music | Sacramento Music Store">
+    <meta name="twitter:description"
+        content="Instruments, private lessons, rentals and repairs in Sacramento, California.">
+    <meta name="twitter:image"
+        content="https://saharrezahi34-lab.github.io/kline-music/assets/images/instrument-collection.webp">
+    <meta name="twitter:image:alt" content="A collection of musical instruments">
+
+    <!-- Favicon -->
+    <link rel="icon" href="assets/images/music-store.webp" type="image/webp">
+
+    <!-- Font connections -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=optional"
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
+    <!-- Main hero image preload -->
+    <link rel="preload" as="image" href="assets/images/music-lessons.webp" fetchpriority="high">
+
+    <!-- Main stylesheet -->
     <link rel="stylesheet" href="assets/css/styles.css">
 
+    <!-- Structured data -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "MusicStore",
         "name": "Kline Music",
+        "url": "https://saharrezahi34-lab.github.io/kline-music/",
+        "image": "https://saharrezahi34-lab.github.io/kline-music/assets/images/instrument-collection.webp",
+        "telephone": "+1-916-456-8742",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "2200 Sutterville Road",
@@ -33,7 +72,11 @@
             "postalCode": "95822",
             "addressCountry": "US"
         },
-        "telephone": "+1-916-456-8742",
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 38.51394,
+            "longitude": -121.49201
+        },
         "openingHours": [
             "Mo-Fr 10:00-19:00",
             "Sa 10:00-17:00",
@@ -54,7 +97,7 @@
 
     <header class="site-header">
 
-        <a class="brand" href="index.html">
+        <a class="brand" href="index.html" aria-label="Kline Music home">
             <span class="brand-mark">K<span>♪</span></span>
             <span>
                 <strong>Kline Music</strong>
@@ -62,7 +105,8 @@
             </span>
         </a>
 
-        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"
+            aria-controls="primary-nav">
             <i></i>
             <i></i>
         </button>
@@ -88,25 +132,18 @@
     </header>
 
     <main id="main">
-
-        <h1
-            style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-            Kline Music — Sacramento Music Store
-        </h1>
-
         <div id="page-content"></div>
-
     </main>
 
-    <!-- Render page content before the footer is created. -->
-    <script src="assets/js/app.js"></script>
+    <!-- Render dynamic page content -->
+    <script src="assets/js/app.js" defer></script>
 
     <footer class="site-footer">
 
         <div class="footer-main">
 
             <div>
-                <a class="brand brand-light" href="index.html">
+                <a class="brand brand-light" href="index.html" aria-label="Kline Music home">
                     <span class="brand-mark">K<span>♪</span></span>
                     <span>
                         <strong>Kline Music</strong>

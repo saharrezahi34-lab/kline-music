@@ -1,0 +1,42 @@
+[
+  {
+    "instrument": "Piano",
+    "category": "Keys"
+  },
+  {
+    "instrument": "Guitar",
+    "category": "Strings"
+  },
+  {
+    "instrument": "Drums",
+    "category": "Percussion"
+  },
+  {
+    "instrument": "Orchestral strings",
+    "category": "Strings"
+  },
+  {
+    "instrument": "Brass",
+    "category": "Brass & Woodwind"
+  },
+  {
+    "instrument": "Woodwind",
+    "category": "Brass & Woodwind"
+  },
+  {
+    "instrument": "Voice",
+    "category": "Voice"
+  },
+  {
+    "instrument": "Ukulele",
+    "category": "Strings"
+  },
+  {
+    "instrument": "Accordion",
+    "category": "Keys"
+  },
+  {
+    "instrument": "Banjo & mandolin",
+    "category": "Strings"
+  }
+]
